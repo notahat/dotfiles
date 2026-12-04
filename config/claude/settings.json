@@ -48,17 +48,14 @@
         "~/.local/state/mise",
         "~/.cache"
       ],
-      "allowRead": [
-        "~/.local/share/mise",
-        "~/.config/mise",
-        "~/.cache"
-      ]
+      "allowRead": ["~/.local/share/mise", "~/.config/mise", "~/.cache"]
     },
-    "excludedCommands": [
-      "git commit *",
-      "git push",
-      "git push *"
-    ]
+    "excludedCommands": ["git commit *", "git push", "git push *"],
+    "network": {
+      "allowUnixSockets": [
+        "/Users/notahat/Library/Application Support/rex/server.sock"
+      ]
+    }
   },
   "tui": "fullscreen",
   "voice": {

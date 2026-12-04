@@ -32,6 +32,7 @@ path=(
   /sbin
   $HOME/.local/bin
   $HOME/.orbstack/bin
+  $REX_BIN_DIR
 )
 
 fpath=(
