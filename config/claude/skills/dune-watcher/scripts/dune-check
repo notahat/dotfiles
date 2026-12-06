@@ -72,6 +72,37 @@ STATE_RELATIVE_PATH = "_build/.dune-watcher.state"
 PID_RELATIVE_PATH = "_build/.dune-watcher.pid"
 
 
+SOURCE_SUFFIXES = (".ml", ".mli")
+SOURCE_NAMES = ("dune", "dune-project")
+
+
+def newest_source_file(project_root: Path) -> tuple[float, Path] | None:
+    """Return (mtime, path) of the most recently modified file the
+    watcher builds from: `.ml`, `.mli`, `dune` and `dune-project`
+    files.  Directories starting with `.` or `_` (`.git`, `_build`,
+    `_opam`) are skipped.  Returns None if there are no such files.
+
+    Comparing this with the log's last write tells `dune-check`
+    whether an edit has happened that no build has reported on yet,
+    whatever the watcher's reaction time."""
+    newest: tuple[float, Path] | None = None
+    for directory, subdirectories, files in os.walk(project_root):
+        subdirectories[:] = [
+            name for name in subdirectories if not name.startswith((".", "_"))
+        ]
+        for name in files:
+            if not (name.endswith(SOURCE_SUFFIXES) or name in SOURCE_NAMES):
+                continue
+            path = Path(directory) / name
+            try:
+                mtime = path.stat().st_mtime
+            except FileNotFoundError:
+                continue
+            if newest is None or mtime > newest[0]:
+                newest = (mtime, path)
+    return newest
+
+
 def log_stderr(message: str) -> None:
     """Write a prefixed informational line to stderr."""
     sys.stderr.write(f"{PROG}: {message}\n")
@@ -345,27 +376,38 @@ def print_overall_line(rebuild_blocks: list[list[str]]) -> None:
         )
 
 
-def read_state(state_path: Path) -> tuple[int, int] | None:
-    """Return the (sentinel_count, new_build_count) pair saved by the
-    previous `dune-check` call, or None if there is no saved state
-    yet.  Both counters are needed: if only sentinel were tracked, a
-    rebuild that started after the previous call but had not yet
-    finished would look identical to "no rebuild happened.\""""
+def read_state(state_path: Path) -> tuple[int, int, float] | None:
+    """Return the (sentinel_count, new_build_count, ignored_mtime)
+    saved by the previous `dune-check` call, or None if there is no
+    saved state yet.  Both counters are needed: if only sentinel were
+    tracked, a rebuild that started after the previous call but had
+    not yet finished would look identical to "no rebuild happened."
+
+    [ignored_mtime] is the mtime of a source edit the previous call
+    waited for in vain (0.0 if none), so later calls don't wait for it
+    again.  A state file from before it existed reads as 0.0."""
     if not state_path.is_file():
         return None
     try:
         parts = state_path.read_text().split()
-        return (int(parts[0]), int(parts[1]))
+        ignored_mtime = float(parts[2]) if len(parts) > 2 else 0.0
+        return (int(parts[0]), int(parts[1]), ignored_mtime)
     except (ValueError, IndexError):
         return None
 
 
 def write_state(
-    state_path: Path, sentinel_count: int, new_build_count: int
+    state_path: Path,
+    sentinel_count: int,
+    new_build_count: int,
+    ignored_mtime: float,
 ) -> None:
-    """Persist the counters seen at the end of this call so the next
-    call can detect rebuilds that happen between calls."""
-    state_path.write_text(f"{sentinel_count} {new_build_count}\n")
+    """Persist the counters seen at the end of this call, so the next
+    call can detect rebuilds that happen between calls, and the mtime
+    of any edit the watcher didn't rebuild for."""
+    state_path.write_text(
+        f"{sentinel_count} {new_build_count} {ignored_mtime!r}\n"
+    )
 
 
 def wait_for_activity(
@@ -475,6 +517,8 @@ def check(project_root: Path) -> int:
 
     prior_state = read_state(state_path)
     sentinel_now, new_build_now, last_marker = scan_log(log_path)
+    ignored_mtime = prior_state[2] if prior_state is not None else 0.0
+    unbuilt_note: str | None = None
 
     if prior_state is None:
         # First call this session.  If the watcher hasn't produced
@@ -500,18 +544,31 @@ def check(project_root: Path) -> int:
             sentinel_now, new_build_now = settled
         freshness = "initial"
     else:
-        prior_sentinel, prior_new_build = prior_state
-        nothing_changed_yet = (
-            sentinel_now == prior_sentinel
-            and new_build_now == prior_new_build
+        prior_sentinel, prior_new_build, _ignored_mtime = prior_state
+        # A source file newer than the log's last write is an edit no
+        # build has reported on.  If the watcher is idle, it hasn't
+        # reacted yet: dune takes 17-47 ms on macOS and 100-200 ms in
+        # a Linux container, and the caller can get here sooner.  So
+        # wait for the rebuild to start.  Rebuilds since the previous
+        # call say nothing about this edit, so they don't count.
+        newest = newest_source_file(project_root)
+        edit_is_unbuilt = (
+            newest is not None
+            and newest[0] > log_path.stat().st_mtime
+            and newest[0] != ignored_mtime
         )
-        if nothing_changed_yet:
-            # The caller might have just edited a file and the
-            # watcher hasn't reacted yet.  Wait briefly for either
-            # counter to advance; if nothing happens, we report
-            # "no change" below.
-            wait_for_activity(log_path, prior_sentinel, prior_new_build)
+        if edit_is_unbuilt and watcher_is_idle(last_marker):
+            reacted = wait_for_activity(log_path, sentinel_now, new_build_now)
             sentinel_now, new_build_now, last_marker = scan_log(log_path)
+            if not reacted:
+                newest_mtime, newest_path = newest
+                ignored_mtime = newest_mtime
+                unbuilt_note = (
+                    f"note: {newest_path.relative_to(project_root)} changed "
+                    f"after the last build, but the watcher didn't rebuild "
+                    f"within {PHASE_1_MAX_WAIT:g} s; this verdict may not "
+                    f"cover it"
+                )
 
         # Wait until the watcher is idle (most recent marker is a
         # sentinel).  This catches the case where one rebuild
@@ -538,8 +595,10 @@ def check(project_root: Path) -> int:
 
     log_lines = read_log_lines(log_path)
     rebuild_blocks = split_into_rebuilds(log_lines)
+    if unbuilt_note is not None:
+        print(unbuilt_note)
     render_verdict(rebuild_blocks, freshness)
-    write_state(state_path, sentinel_now, new_build_now)
+    write_state(state_path, sentinel_now, new_build_now, ignored_mtime)
     return 0
 
 

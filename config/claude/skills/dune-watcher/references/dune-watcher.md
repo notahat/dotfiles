@@ -57,7 +57,8 @@ BUILD` markers and three sentinels. The script must not rely on
 | Event                                | Bytes written | NEW BUILD     | End marker                 |
 | ---                                  | ---           | ---           | ---                        |
 | `touch` with no content change       | 0             | no            | no                         |
-| Edit to non-build file (e.g. `.md`)  | 0             | no            | no                         |
+| Edit to non-build file (e.g. `.md`), written in place | 0 | no | no |
+| Same, written via temp file + rename (the Edit tool)  | small | yes | `Success` (no test output) |
 | Real `.ml` edit → compile error      | grows         | yes           | `Had N errors`             |
 | Real `.ml` edit → green              | grows         | yes           | `Success`                  |
 | Edit that reverts to a cached state  | small         | yes           | `Success` (no test output) |
@@ -73,7 +74,7 @@ compile-error output between them.
 
 | Phase                                            | Measured     |
 | ---                                              | ---          |
-| Edit → first byte appears in watcher log         | 17–47 ms     |
+| Edit → first byte appears in watcher log         | 17–47 ms on macOS; 100–200 ms in the Linux dev container |
 | Trivial green rebuild (comment-only change)      | ~50 ms total |
 | Rebuild that hits cache (revert to known state)  | < 1 s        |
 | Compile error                                    | ~6 s         |
@@ -153,9 +154,12 @@ marker.
   markers at all, run Phase 1 to give the watcher a chance to
   start. If still nothing, report stuck. Otherwise wait until idle
   (Phase 2) and report `initial`.
-- Otherwise, if neither counter has advanced past its saved
-  baseline: the caller may have just edited a file and the watcher
-  hasn't reacted yet. Run Phase 1 to catch the start of a rebuild.
+- Otherwise, if the watcher is idle and a source file (`.ml`,
+  `.mli`, `dune`, `dune-project`) is newer than the log's last
+  write, the caller has made an edit the watcher hasn't reacted to
+  yet. Run Phase 1 to catch the start of its rebuild. If none
+  starts, print a note naming the file and remember its mtime in
+  the state file, so later calls don't wait for it again.
 - Then, if the watcher is in flight (last marker is `NEW BUILD`),
   wait until idle (Phase 2). This is the step that catches the
   "rebuild in flight when we entered, or a new one queued behind
@@ -170,8 +174,43 @@ Poll every 100 ms. Return as soon as either counter advances past
 its baseline; return `idle` if 2 s elapse with neither.
 
 Two seconds is comfortable headroom: dune's measured reaction is
-17–47 ms, so we have ~50× margin. The 100 ms poll keeps the
-response snappy.
+17–47 ms on macOS and 100–200 ms in the Linux container. The 100 ms
+poll keeps the response snappy.
+
+#### Deciding when to run Phase 1
+
+Phase 1 runs only when a source file is newer than the log's last
+write. An earlier version ran it only when neither counter had moved
+since the previous call, on the theory that a moved counter meant
+the caller's edit had already been built. That was wrong: any rebuild
+between calls moves the counters, including ones the caller's edit
+didn't cause. The Edit tool writes a temp file and renames it into
+place, so dune also sees the directory listing change and runs empty
+`NEW BUILD (docs changed)` or `(lib/plan changed)` rebuilds; a format
+hook's rewrite, or an edit that wasn't followed by a check, does the
+same. With the counters moved, the script skipped Phase 1, found the
+watcher idle and reported the previous build, typically as
+"PASS (fresh): build succeeded; no tests re-run".
+
+On macOS dune usually reacted before `dune-check` looked, which hid
+the race. In the container it lost reliably: a traced run had
+`dune-check` start 47 ms after the edit and exit 17 ms later, and
+dune's `NEW BUILD` arrive at 200 ms. Comparing file times doesn't
+depend on dune's reaction time, and costs a few milliseconds of
+`stat` calls on a project this size. It also means a call with
+nothing changed answers at once, rather than spending Phase 1's 2 s
+waiting for activity that isn't coming.
+
+The comparison can't see an edit that lands while a build is in
+its last moments: the sentinel's write makes the log newer than the
+edit even though dune hasn't read it yet. Dune rebuilds for it a
+moment later, so the next call reports it.
+
+An edit dune doesn't rebuild for (a `touch`, a rewrite with the same
+contents) would make every call wait 2 s. So when Phase 1 sees no
+reaction, the script prints a note and saves the file's mtime as a
+third field of the state file; later calls don't wait for that mtime
+again.
 
 ### Phase 2 — "wait until the watcher is idle" (hard ceiling 120 s)
 

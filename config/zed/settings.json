@@ -7,6 +7,21 @@
 // custom settings, run the `open default settings` command
 // from the command palette or from `Zed` application menu.
 {
+  "ssh_connections": [
+    {
+      "host": "127.0.0.1",
+      "username": "opam",
+      "port": 2222,
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/home/opam/dovetail"
+          ]
+        }
+      ]
+    }
+  ],
   "agent": {
     "dock": "right",
   },

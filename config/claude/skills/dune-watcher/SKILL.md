@@ -34,9 +34,11 @@ It truncates `_build/.dune-watcher.log` and execs `dune runtest -w`
 with output redirected to it. The process lives for the rest of the
 session.
 
-If `_build/.lock` exists, the launcher diagnoses whether another
-dune process is running (stop it first) or whether the lock is stale
-from a killed daemon (`rm _build/.lock` and re-run).
+If another dune process holds `_build/.lock` (a watcher, or a one-shot
+still running), the launcher refuses to start; stop that process
+first. Dune leaves the lock file behind after every run and only
+locks it while running, so the file existing on its own is normal:
+don't delete it.
 
 ### After each edit, run `dune-check`
 
@@ -63,6 +65,13 @@ since your last call:
 - `no change` — no rebuild has happened since the previous call;
                 this is the latest verdict the watcher emitted.
 - `initial`   — first call this session.
+
+If a source file you edited is newer than the last build, `dune-check`
+waits for the rebuild it triggers, so you can run it straight after an
+edit. If the watcher doesn't rebuild within 2 s, the verdict starts
+with a `note:` naming the file. That's normal for a `touch` or a
+rewrite with the same contents; after a real change, make another
+small edit to the file to get the watcher to see it.
 
 Some rebuilds produce no test output (dune's incremental tracker
 decides no test executable needs to re-run). `dune-check` reports
@@ -132,8 +141,6 @@ Signs the watcher needs a restart:
   `dune-watch` script (no PID file was written). Re-run `dune-watch`.
 - `dune-check` reports exit 1 with "no watcher log" or "is the
   watcher running?".
-- `_build/.lock` exists but no dune process is running (stale lock
-  from a killed daemon — remove the lock file, then restart).
 
 ## How `dune-check` works
 

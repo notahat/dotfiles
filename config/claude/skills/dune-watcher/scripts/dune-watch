@@ -17,17 +17,28 @@ if [ ! -f dune-project ]; then
     exit 1
 fi
 
-if [ -f _build/.lock ]; then
-    # Another watcher (or a stuck one-shot) holds the lock, or it is
-    # a stale lock from a previously killed process.  Distinguish the
-    # two so the diagnosis is actionable.
-    if pgrep -f 'dune.*-w' >/dev/null 2>&1; then
-        echo "dune-watch: _build/.lock exists; another dune watcher is running" >&2
-        echo "dune-watch: stop it before launching a fresh watcher" >&2
-    else
-        echo "dune-watch: _build/.lock exists but no dune process is running" >&2
-        echo "dune-watch: remove the stale lock and re-run: rm _build/.lock" >&2
-    fi
+# Dune leaves `_build/.lock` in place after every run and holds an
+# flock on it only while it runs, so the file existing means nothing.
+# Ask whether the lock is held instead.  The OS drops a flock when its
+# holder exits, even if killed, so a held lock always means a live dune
+# process: a watcher, or a one-shot that is still running.  Python
+# does the check because macOS has no `flock` command, and `dune-check`
+# needs python3 anyway.
+lock_is_held() {
+    [ -f _build/.lock ] || return 1
+    ! python3 -c '
+import fcntl, sys
+with open(sys.argv[1]) as lock:
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(1)
+' _build/.lock
+}
+
+if lock_is_held; then
+    echo "dune-watch: another dune process holds _build/.lock" >&2
+    echo "dune-watch: stop it (a watcher, or a one-shot still running) first" >&2
     exit 1
 fi
 
