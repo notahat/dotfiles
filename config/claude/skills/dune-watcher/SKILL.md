@@ -164,6 +164,14 @@ is in `references/dune-watcher.md`.
   of any documented interface. If a future dune reworks watcher
   output, the failure mode is loud (exit 1, "watcher may be stuck"),
   not silent.
+- **Added or moved files missed under a recursive glob.** Seen in
+  the Linux dev container with dune 3.25: after files matched by a
+  `glob_files_rec` dep are added or moved, dune can keep stale copies
+  in `_build/` (failing with "File unavailable" for the old path) or
+  never copy a new file, while `dune-check` still reports PASS.
+  Restarting the watcher doesn't help. If a file you added seems
+  unchecked, or a moved file's old path is reported unavailable, stop
+  the watcher, run `dune clean`, and restart it.
 
 ## Quick reference
 

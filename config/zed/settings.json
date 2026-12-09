@@ -13,13 +13,7 @@
       "username": "opam",
       "port": 2222,
       "args": [],
-      "projects": [
-        {
-          "paths": [
-            "/home/opam/dovetail"
-          ]
-        }
-      ]
+      "projects": []
     }
   ],
   "agent": {

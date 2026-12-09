@@ -191,22 +191,54 @@ def split_into_rebuilds(log_lines: list[str]) -> list[list[str]]:
     return blocks
 
 
+# Alcotest's last line for a suite: `Test Successful in 0.2s. 64 tests
+# run.` or `2 failures! in 0.01s. 13 tests run.`
+SUITE_FINISHED_RE = re.compile(r"^(Test Successful|\d+ failures?!) in ")
+
+
+def suite_name(header_line: str) -> str | None:
+    """Return the suite named by an alcotest header line such as
+    "Testing `dovetail'.", or None if the line isn't one."""
+    if not header_line.startswith("Testing `"):
+        return None
+    end_quote = header_line.find("'", 9)
+    return header_line[9:end_quote] if end_quote > 0 else None
+
+
 def extract_per_suite_state(rebuild_blocks: list[list[str]]) -> dict[str, str]:
     """Walk every rebuild block in order and return the latest
-    PASS/FAIL state for every suite that has run this session.  Later
-    rebuilds overwrite earlier ones for the same suite name."""
+    PASS/FAIL/UNFINISHED state for every suite that has run this
+    session.  Later rebuilds overwrite earlier ones for the same suite
+    name.  A suite is UNFINISHED from its header until alcotest's
+    closing line, so one whose executable stopped partway is never
+    counted as green."""
     state: dict[str, str] = {}
     for block in rebuild_blocks:
         current_suite: str | None = None
         for line in block:
-            if line.startswith("Testing `"):
-                end_quote = line.find("'", 9)
-                if end_quote > 0:
-                    current_suite = line[9:end_quote]
-                    state[current_suite] = "PASS"
-            elif current_suite is not None and "[FAIL]" in line:
+            name = suite_name(line)
+            if name is not None:
+                current_suite = name
+                state[current_suite] = "UNFINISHED"
+            elif current_suite is None:
+                continue
+            elif "[FAIL]" in line:
                 state[current_suite] = "FAIL"
+            elif SUITE_FINISHED_RE.match(line):
+                if state[current_suite] == "UNFINISHED":
+                    state[current_suite] = "PASS"
+                current_suite = None
     return state
+
+
+def find_unfinished_suites(rebuild_lines: list[str]) -> list[str]:
+    """Return the suites in one rebuild that printed alcotest's header
+    but not its closing line: the test executable stopped partway,
+    because dune cancelled it or it crashed.  Dune prints each test
+    action's output in one piece, so a suite's output ends at the next
+    header or at the end of the rebuild."""
+    state = extract_per_suite_state([rebuild_lines])
+    return sorted(name for name, status in state.items() if status == "UNFINISHED")
 
 
 FILE_LINE_RE = re.compile(r'^File ".*", line')
@@ -249,17 +281,33 @@ def extract_failure_blocks(rebuild_lines: list[str]) -> list[str]:
     output: list[str] = []
     in_compile_block = False
     in_fail_block = False
+    # An alcotest assertion prints `File ...` and `FAIL <label>`, then a
+    # blank line, then its `Expected:` / `Received:` lines. These flags
+    # carry the block over that blank line so the diff isn't dropped.
+    is_assertion_block = False
+    is_awaiting_assertion_diff = False
     for line in rebuild_lines:
         if FILE_LINE_RE.match(line):
             if in_compile_block or in_fail_block:
                 output.append("")
             in_compile_block, in_fail_block = True, False
+            is_assertion_block = is_awaiting_assertion_diff = False
             output.append(line)
             continue
+        if is_awaiting_assertion_diff:
+            if line.strip().startswith(("Expected:", "Received:")):
+                output.append(line)
+                continue
+            if line == "":
+                continue
+            is_awaiting_assertion_diff = False
         if in_compile_block:
+            if line.startswith("FAIL "):
+                is_assertion_block = True
             output.append(line)
             if line == "":
                 in_compile_block = False
+                is_awaiting_assertion_diff = is_assertion_block
             continue
         if "[FAIL]" in line:
             if in_fail_block:
@@ -349,6 +397,20 @@ def render_verdict(rebuild_blocks: list[list[str]], freshness: str) -> None:
             print(line)
         if failure_lines:
             print("")
+        unfinished = find_unfinished_suites(latest)
+        if unfinished:
+            # Dune reports a test executable that stopped partway as a
+            # failed action, and reprints that cached result on every
+            # rebuild until one of the suite's inputs changes.
+            print(
+                f"note: {', '.join(unfinished)} started but never "
+                "finished: dune cancelled the run partway or the test "
+                "executable crashed.  Dune reprints this result without "
+                "re-running the suite until its inputs change, so run "
+                "the suite's executable directly from _build/default/ "
+                "to see whether it really fails."
+            )
+            print("")
 
     print_overall_line(rebuild_blocks)
 
@@ -365,14 +427,22 @@ def print_overall_line(rebuild_blocks: list[list[str]]) -> None:
     failing = sorted(
         name for name, status in suite_state.items() if status == "FAIL"
     )
-    green = len(suite_state) - len(failing)
+    unfinished = sorted(
+        name for name, status in suite_state.items() if status == "UNFINISHED"
+    )
+    green = len(suite_state) - len(failing) - len(unfinished)
     total = len(suite_state)
-    if not failing:
+    problems = []
+    if failing:
+        problems.append(f"FAIL: {', '.join(failing)}")
+    if unfinished:
+        problems.append(f"UNFINISHED: {', '.join(unfinished)}")
+    if not problems:
         print(f"Overall: {green}/{total} known suites green.")
     else:
         print(
             f"Overall: {green}/{total} suites green; "
-            f"FAIL: {', '.join(failing)}"
+            f"{'; '.join(problems)}"
         )
 
 
