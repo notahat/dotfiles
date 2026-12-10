@@ -6,6 +6,8 @@ source "$(dirname "$0")/lib/dotfiles.bash"
 readonly STEPS=(
   # Core system stuff:
   macos homebrew mise
+  # Containers:
+  container
   # Terminal:
   ghostty zsh
   # Git & GitHub:
