@@ -82,6 +82,7 @@ cask 'claude-code@latest'
 brew 'notahat/tap/cal-read'
 brew 'herdr'
 cask 'herdr-app'
+cask 'rex-app'
 
 # Helpful command line tools ==========================================
 
