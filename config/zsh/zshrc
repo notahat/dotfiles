@@ -9,6 +9,34 @@
 # That sets up the path, including homebrew and mise.
 
 # ------------------------------------------------------------------------------------------
+# Fetch plugins.
+#
+# Each plugin is a GitHub repo, cloned the first time a shell finds it missing.
+# After that, all this costs is a directory check per plugin.
+
+zsh_plugin_dir=$HOME/.local/share/zsh/plugins
+zsh_plugins=(
+  sindresorhus/pure
+  Aloxaf/fzf-tab
+  zsh-users/zsh-syntax-highlighting
+  zsh-users/zsh-completions
+)
+
+for repo ($zsh_plugins) {
+  if [[ ! -d $zsh_plugin_dir/${repo:t} ]] {
+    print -P "%F{green}Installing zsh plugin ${repo}...%f"
+    git clone --quiet --depth 1 https://github.com/$repo $zsh_plugin_dir/${repo:t}
+  }
+}
+unset repo
+unset plugins
+
+fpath+=(
+  $zsh_plugin_dir/pure
+  $zsh_plugin_dir/zsh-completions/src
+)
+
+# ------------------------------------------------------------------------------------------
 # Configure completion.
 
 # compinit's security audit of every directory in fpath costs ~25ms, so skip it
@@ -32,13 +60,10 @@ unset zcompdump_stamp recent_full_run
 # Use fzf as a completion menu for everything. This needs to load after
 # compinit, but before other plugins.
 
-if [[ -x $HOMEBREW_PREFIX/bin/fzf ]] {
+if (( $+commands[fzf] )) {
   source <(fzf --zsh)
   export FZF_DEFAULT_COMMAND='fd --type f'
-
-  if [[ -d $HOMEBREW_PREFIX/share/fzf-tab ]] {
-    source $HOMEBREW_PREFIX/share/fzf-tab/fzf-tab.zsh
-  }
+  source $zsh_plugin_dir/fzf-tab/fzf-tab.zsh
 }
 
 # ------------------------------------------------------------------------------------------
@@ -46,14 +71,12 @@ if [[ -x $HOMEBREW_PREFIX/bin/fzf ]] {
 #
 # https://github.com/zsh-users/zsh-syntax-highlighting
 
-if [[ -d $HOMEBREW_PREFIX/share/zsh-syntax-highlighting ]] {
-  source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-}
+source $zsh_plugin_dir/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # ------------------------------------------------------------------------------------------
 # Configure zoxide.
 
-if [[ -x $HOMEBREW_PREFIX/bin/zoxide ]] {
+if (( $+commands[zoxide] )) {
   eval "$(zoxide init zsh)"
 }
 

@@ -24,7 +24,7 @@ else
 fi
 
 # Turn on filevault.
-if ! fdesetup status | grep -qE "FileVault is (On|Off, but will be enabled after the next restart)."; then
+if ! grep -qE "FileVault is (On|Off, but will be enabled after the next restart)." <<<"$(fdesetup status)"; then
   sudo fdesetup enable -user "${USER}" | tee ~/Desktop/"FileVault Recovery Key.txt"
   echo "Turned on FileVault. The recovery key is on the Desktop."
 else
@@ -36,7 +36,7 @@ fi
 # connections and also reports as enabled, so the check is for "disabled"
 # rather than for a particular state number.
 firewall=/usr/libexec/ApplicationFirewall/socketfilterfw
-if "${firewall}" --getglobalstate | grep -q "Firewall is disabled"; then
+if grep -q "Firewall is disabled" <<<"$("${firewall}" --getglobalstate)"; then
   sudo "${firewall}" --setglobalstate on
   echo "Turned on the firewall."
 else

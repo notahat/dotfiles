@@ -10,6 +10,14 @@ echo
 echo_green "Upgrading mise tools..."
 mise upgrade
 
+if [[ -d ${HOME}/.local/share/zsh/plugins ]]; then
+  echo
+  echo_green "Upgrading zsh plugins..."
+  for plugin in "${HOME}"/.local/share/zsh/plugins/*/; do
+    git -C "${plugin}" pull --ff-only --quiet
+  done
+fi
+
 echo
 echo_green "Upgrading Neovim plugins..."
 nvim --headless "+Lazy! sync" +qa

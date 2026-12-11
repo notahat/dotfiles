@@ -15,7 +15,6 @@ mas 'MindNode', id: 1289197285
 mas 'Numbers', id: 361304891
 cask 'obsidian'
 mas 'OmniGraffle', id: 1142578753
-mas 'Pages', id: 409201541
 
 # Helpful utilities ===================================================
 
@@ -96,10 +95,3 @@ brew 'pstree'
 brew 'ripgrep'
 brew 'wget'
 brew 'zoxide'
-
-# Zsh plugins =========================================================
-
-brew 'fzf-tab'
-brew 'pure'
-brew 'zsh-completions'
-brew 'zsh-syntax-highlighting'

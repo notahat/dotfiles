@@ -23,21 +23,20 @@ export HOMEBREW_REPOSITORY=/opt/homebrew
 export HOMEBREW_NO_ENV_HINTS=true
 
 path=(
-  $HOME/.local/share/mise/shims
-  $HOMEBREW_PREFIX/bin
-  $HOMEBREW_PREFIX/sbin
+  $HOME/.local/share/mise/shims(N)
+  $HOMEBREW_PREFIX/bin(N)
+  $HOMEBREW_PREFIX/sbin(N)
   /usr/bin
   /bin
   /usr/sbin
   /sbin
-  $HOME/.local/bin
-  $HOME/.orbstack/bin
+  $HOME/.local/bin(N)
+  $HOME/.orbstack/bin(N)
   $REX_BIN_DIR
 )
 
 fpath=(
   $HOMEBREW_PREFIX/share/zsh/site-functions(N)
-  $HOMEBREW_PREFIX/share/zsh-completions(N)
   $HOME/.orbstack/shell/completions/zsh(N)
   $fpath
 )
@@ -45,8 +44,8 @@ fpath=(
 # ------------------------------------------------------------------------------------------
 # Make Neovim my default editor.
 
-if [[ -x $HOMEBREW_PREFIX/bin/nvim ]] {
-  export EDITOR=$HOMEBREW_PREFIX/bin/nvim
+if (( $+commands[nvim] )) {
+  export EDITOR=$commands[nvim]
 }
 
 # ------------------------------------------------------------------------------------------
@@ -59,4 +58,8 @@ if [[ -a $HOME/.zshenv-ferocia ]] {
 # ------------------------------------------------------------------------------------------
 # Use 1Password for ssh keys.
 
-export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+onepassword_sock="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+if [[ -S $onepassword_sock ]] {
+  export SSH_AUTH_SOCK=$onepassword_sock
+}
+unset onepassword_sock
