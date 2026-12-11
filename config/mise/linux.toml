@@ -6,9 +6,11 @@
 
 # Neovim, and the tools its config shells out to.
 neovim = "latest"
+eza = "latest"
 fd = "latest"
 fzf = "latest"
 ripgrep = "latest"
+zoxide = "latest"
 tree-sitter = "latest" # For nvim-treesitter. Needs a C compiler in the image.
 
 # Language servers and formatters for Neovim.
