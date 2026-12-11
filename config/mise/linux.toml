@@ -1,0 +1,24 @@
+# The mise config for Linux dev containers, linked in place of config.toml by
+# steps/mise.bash. On macOS, Homebrew supplies Neovim and the tools around it;
+# here mise does, since it needs no root and has current arm64 builds.
+
+[tools]
+
+# Neovim, and the tools its config shells out to.
+neovim = "latest"
+fd = "latest"
+fzf = "latest"
+ripgrep = "latest"
+tree-sitter = "latest" # For nvim-treesitter. Needs a C compiler in the image.
+
+# Language servers and formatters for Neovim.
+lua-language-server = "latest"
+stylua = "latest"
+node = "latest"
+"npm:@fsouza/prettierd" = "latest"
+"npm:bash-language-server" = "latest"
+"npm:typescript-language-server" = "latest"
+"npm:vscode-langservers-extracted" = "latest" # The eslint language server.
+
+[settings]
+idiomatic_version_file_enable_tools = ["node"]

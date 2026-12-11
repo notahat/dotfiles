@@ -13,7 +13,8 @@ set -o errexit
 set -o pipefail
 
 # Make sure all the steps can find things installed with mise and homebrew.
-export PATH="${HOME}/.local/share/mise/shims:/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}"
+# ~/.local/bin is where mise installs itself on Linux.
+export PATH="${HOME}/.local/share/mise/shims:${HOME}/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}"
 
 # Where this repo lives, resolved to an absolute path so the steps work no
 # matter which directory install was run from. BASH_SOURCE is this file rather

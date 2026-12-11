@@ -3,10 +3,14 @@
 # shellcheck source=lib/dotfiles.bash
 source "$(dirname "$0")/lib/dotfiles.bash"
 
-echo_green "Upgrading homebrew packages..."
-brew upgrade --yes
+# Homebrew and the AI skills are only installed on macOS. A Linux container
+# gets everything from mise.
+if [[ $(uname -s) == Darwin ]]; then
+  echo_green "Upgrading homebrew packages..."
+  brew upgrade --yes
+  echo
+fi
 
-echo
 echo_green "Upgrading mise tools..."
 mise upgrade
 
@@ -22,9 +26,11 @@ echo
 echo_green "Upgrading Neovim plugins..."
 nvim --headless "+Lazy! sync" +qa
 
-echo
-echo_green "Upgrading AI skills..."
-DO_NOT_TRACK=1 npx --yes skills update --global --yes
+if [[ $(uname -s) == Darwin ]]; then
+  echo
+  echo_green "Upgrading AI skills..."
+  DO_NOT_TRACK=1 npx --yes skills update --global --yes
+fi
 
 echo
 echo_green "Upgrade complete."

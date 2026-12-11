@@ -3,22 +3,29 @@
 # shellcheck source=lib/dotfiles.bash
 source "$(dirname "$0")/lib/dotfiles.bash"
 
-readonly STEPS=(
-  # Core system stuff:
-  macos homebrew mise
-  # Containers:
-  container
-  # Terminal:
-  ghostty zsh
-  # Git & GitHub:
-  git ssh
-  # Editors:
-  neovim zed editorconfig
-  # AI stuff:
-  herdr herdr-app ai
-  # Utilities:
-  bat
-)
+# Linux means a dev container, which only gets Neovim and what it needs. Git
+# is left out because signing goes through 1Password on the Mac.
+if [[ $(uname -s) == Linux ]]; then
+  STEPS=(mise neovim editorconfig)
+else
+  STEPS=(
+    # Core system stuff:
+    macos homebrew mise
+    # Containers:
+    container
+    # Terminal:
+    ghostty zsh
+    # Git & GitHub:
+    git ssh
+    # Editors:
+    neovim zed editorconfig
+    # AI stuff:
+    herdr herdr-app ai
+    # Utilities:
+    bat
+  )
+fi
+readonly STEPS
 
 # Which machine this is: home, or ferocia (my employer), whose machines have
 # hostnames starting fer-. Only this script cares; the steps never read it.
