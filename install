@@ -23,10 +23,10 @@ Darwin)
   )
   ;;
 Linux)
-  # Linux means a dev container, which only gets the shell, Neovim and the tools
-  # mise installs. Git is left out because signing goes through 1Password on the
-  # Mac.
-  STEPS=(mise zsh neovim editorconfig)
+  # Linux means a dev container, which only gets the shell, Neovim, Claude Code
+  # and the tools mise installs. Git is left out because signing goes through
+  # 1Password on the Mac.
+  STEPS=(mise zsh neovim editorconfig ai)
   ;;
 esac
 readonly STEPS

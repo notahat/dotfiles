@@ -61,8 +61,11 @@ function format_context() {
 }
 
 # Renders a rate limit as "5h: 18% resets 14:00". The reset time is formatted
-# with the given `date` format string, and left off when Claude didn't send
+# with the given strftime format string, and left off when Claude didn't send
 # one. Renders nothing without a percentage.
+#
+# jq does the formatting because `date` takes a timestamp differently on macOS
+# and Linux.
 function format_rate_limit() {
   local label=$1 percentage=$2 resets_at=$3 reset_format=$4
 
@@ -71,7 +74,7 @@ function format_rate_limit() {
   printf '%s: %.0f%%' "${label}" "${percentage}"
 
   if [[ -n ${resets_at} ]]; then
-    printf ' resets %s' "$(date -r "${resets_at}" +"${reset_format}")"
+    printf ' resets %s' "$(jq -nr --arg format "${reset_format}" "${resets_at} | strflocaltime(\$format)")"
   fi
 }
 

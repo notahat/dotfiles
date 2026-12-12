@@ -31,8 +31,18 @@ function install_remote_skill() {
 # Links Claude Code's config into place, then installs the skills.
 function main() {
   link_file config/claude/CLAUDE.md ~/.claude/CLAUDE.md
-  link_file config/claude/settings.json ~/.claude/settings.json
   link_file config/claude/statusline.sh ~/.claude/statusline.sh
+
+  case $(uname -s) in
+  Darwin)
+    link_file config/claude/settings.json ~/.claude/settings.json
+    ;;
+  Linux)
+    # Linux means a dev container, which takes the place of Claude's own
+    # sandbox. These settings leave the sandbox off and use auto mode.
+    link_file config/claude/linux-settings.json ~/.claude/settings.json
+    ;;
+  esac
 
   install_local_skill diataxis
   install_local_skill dune-watcher

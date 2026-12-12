@@ -61,10 +61,16 @@ The pieces:
 ### Linux containers
 
 I also run `./install` inside Linux dev containers, to get my shell and editor
-next to the code. On Linux it runs a shorter list of steps: Mise, Zsh, Neovim
-and EditorConfig. There's no Homebrew, so Mise installs itself, then installs
+next to the code. On Linux it runs a shorter list of steps: Mise, Zsh, Neovim,
+EditorConfig and AI. There's no Homebrew, so Mise installs itself, then installs
 Neovim, Claude Code and the command-line tools from
 [`config/mise/linux.toml`](config/mise/linux.toml).
+
+Claude Code gets the same `CLAUDE.md` and skills as on the Mac, but its own
+settings, from
+[`config/claude/linux-settings.json`](config/claude/linux-settings.json). The
+container stands in for Claude's sandbox, so that's off, and Claude runs in auto
+mode.
 
 System packages are the image's job. It needs to supply Git, curl, Zsh, and a C
 compiler for building Treesitter parsers.

@@ -61,11 +61,15 @@ for whichever AI tools a machine gets, which differ entirely between home
 and work.
 
 On Linux, `install` runs a shorter `STEPS` list meant for dev containers: just
-the shell, Neovim and the tools mise installs. There's no Homebrew there, so
-`steps/mise.bash` installs mise itself and links `config/mise/linux.toml` in
-place of `config.toml`. That file carries the tools the Brewfile supplies on
-macOS. System packages, like the C compiler nvim-treesitter needs, belong in
-the container image rather than here.
+the shell, Neovim, Claude Code and the tools mise installs. There's no Homebrew
+there, so `steps/mise.bash` installs mise itself and links
+`config/mise/linux.toml` in place of `config.toml`. That file carries the tools
+the Brewfile supplies on macOS. System packages, like the C compiler
+nvim-treesitter needs, belong in the container image rather than here.
+
+`steps/ai.bash` likewise links `config/claude/linux-settings.json` in place of
+`settings.json`. The two are separate files, so a preference or plugin wanted
+on both platforms goes in both.
 
 Start from an existing step. Give `curl -fsSL` to anything you pipe into a
 shell, because bare curl exits 0 on an HTTP error and hands the error page to
