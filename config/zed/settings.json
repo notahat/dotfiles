@@ -9,12 +9,14 @@
 {
   "ssh_connections": [
     {
-      "host": "127.0.0.1",
-      "username": "opam",
-      "port": 2222,
+      "host": "dev.test",
       "args": [],
-      "projects": []
-    }
+      "projects": [
+        {
+          "paths": ["/home/notahat"],
+        },
+      ],
+    },
   ],
   "agent": {
     "dock": "right",
