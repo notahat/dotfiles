@@ -4,16 +4,16 @@
 
 [tools]
 
-# Neovim, and the tools its config shells out to.
-neovim = "latest"
+claude = "latest"
 eza = "latest"
 fd = "latest"
 fzf = "latest"
+neovim = "latest"
 ripgrep = "latest"
 zoxide = "latest"
-tree-sitter = "latest" # For nvim-treesitter. Needs a C compiler in the image.
 
 # Language servers and formatters for Neovim.
+tree-sitter = "latest"
 lua-language-server = "latest"
 stylua = "latest"
 node = "latest"
