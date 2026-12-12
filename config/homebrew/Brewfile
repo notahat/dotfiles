@@ -52,6 +52,7 @@ cask 'sysex-librarian'
 
 # Coding ==============================================================
 
+brew 'container'
 brew 'difftastic' # Syntax-aware diffs, run as `difft`.
 brew 'gh'
 brew 'git'

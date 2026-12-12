@@ -29,7 +29,7 @@ for repo ($zsh_plugins) {
   }
 }
 unset repo
-unset plugins
+unset zsh_plugins
 
 fpath+=(
   $zsh_plugin_dir/pure
