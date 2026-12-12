@@ -3,8 +3,9 @@
 # shellcheck source=lib/dotfiles.bash
 source "$(dirname "$0")/lib/dotfiles.bash"
 
-# Linux means a dev container, which only gets Neovim and what it needs. Git
-# is left out because signing goes through 1Password on the Mac.
+# Linux means a dev container, which only gets the shell, Neovim and the tools
+# mise installs. Git is left out because signing goes through 1Password on the
+# Mac.
 if [[ $(uname -s) == Linux ]]; then
   STEPS=(mise zsh neovim editorconfig)
 else

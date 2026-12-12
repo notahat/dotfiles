@@ -58,6 +58,20 @@ The pieces:
 - [`project-templates/`](project-templates): drop-in editor and tooling config
   for new Rails and Vite projects.
 
+### Linux containers
+
+I also run `./install` inside Linux dev containers, to get my shell and editor
+next to the code. On Linux it runs a shorter list of steps: Mise, Zsh, Neovim
+and EditorConfig. There's no Homebrew, so Mise installs itself, then installs
+Neovim, Claude Code and the command-line tools from
+[`config/mise/linux.toml`](config/mise/linux.toml).
+
+System packages are the image's job. It needs to supply Git, curl, Zsh, and a C
+compiler for building Treesitter parsers.
+
+Git config is left out, because my commit signing goes through 1Password on the
+Mac.
+
 ### Work machines
 
 I use these dotfiles at work too, where I need different tools and some config

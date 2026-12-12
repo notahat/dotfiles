@@ -56,16 +56,16 @@ Before editing `install`, `upgrade`, or anything in `lib/` or `steps/`, read
 One step per tool, named after the tool. It needs the file in `steps/` and an
 entry in the `STEPS` array in `install`. That array sets the run order, so
 don't sort it. `homebrew` installs `mise`, and `mise` installs the node that
-`ai` needs.
-
-On Linux, `install` runs a shorter `STEPS` list meant for dev containers:
-just Neovim and what it needs. There's no Homebrew there, so `steps/mise.bash`
-installs mise itself and links `config/mise/linux.toml` in place of
-`config.toml`. That file carries the tools the Brewfile supplies on macOS.
-System packages, like the C compiler nvim-treesitter needs, belong in the
-container image rather than here. `ai` is the exception to naming steps after tools: it's the slot
+`ai` needs. `ai` is the exception to naming steps after tools: it's the slot
 for whichever AI tools a machine gets, which differ entirely between home
 and work.
+
+On Linux, `install` runs a shorter `STEPS` list meant for dev containers: just
+the shell, Neovim and the tools mise installs. There's no Homebrew there, so
+`steps/mise.bash` installs mise itself and links `config/mise/linux.toml` in
+place of `config.toml`. That file carries the tools the Brewfile supplies on
+macOS. System packages, like the C compiler nvim-treesitter needs, belong in
+the container image rather than here.
 
 Start from an existing step. Give `curl -fsSL` to anything you pipe into a
 shell, because bare curl exits 0 on an HTTP error and hands the error page to
