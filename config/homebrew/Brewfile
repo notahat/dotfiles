@@ -5,94 +5,94 @@
 cask_args force: true
 
 # If we don't list mas explicitly, brew bundle cleanup will remove it.
-brew 'mas'
+brew "mas"
 
 # Keeping myself organised ============================================
 
-cask '1password'
-mas 'Bear', id: 1091189122
-mas 'MindNode', id: 1289197285
-mas 'Numbers', id: 361304891
-cask 'obsidian'
-mas 'OmniGraffle', id: 1142578753
+cask "1password"
+mas "Bear", id: 1_091_189_122
+mas "MindNode", id: 1_289_197_285
+mas "Numbers", id: 361_304_891
+cask "obsidian"
+mas "OmniGraffle", id: 1_142_578_753
 
 # Helpful utilities ===================================================
 
-cask 'appcleaner'
-cask 'hstracker'
-cask 'raycast'
-cask 'scroll-reverser'
-cask 'stillcolor' # Stops Dell monitors flickering by turning off temporal dithering.
-cask 'notahat/tap/shunt'
-cask 'the-unarchiver'
+cask "appcleaner"
+cask "hstracker"
+cask "raycast"
+cask "scroll-reverser"
+cask "stillcolor" # Stops Dell monitors flickering by turning off temporal dithering.
+cask "notahat/tap/shunt"
+cask "the-unarchiver"
 
 # Browsers ============================================================
 
-cask 'firefox'
-cask 'google-chrome'
+cask "firefox"
+cask "google-chrome"
 
 # Safari extensions ===================================================
 
-mas '1Password for Safari', id: 1569813296
-mas 'Ghostery Privacy Ad Blocker', id: 6504861501
+mas "1Password for Safari", id: 1_569_813_296
+mas "Ghostery Privacy Ad Blocker", id: 6_504_861_501
 
 # Teh socials =========================================================
 
-cask 'signal'
-cask 'zoom'
+cask "signal"
+cask "zoom"
 
 # Music and photos ====================================================
 
-cask 'adobe-creative-cloud'
-mas 'Logic Pro X', id: 634148309
-cask 'midikeys'
-cask 'midi-monitor'
-cask 'splice'
-cask 'sysex-librarian'
+cask "adobe-creative-cloud"
+mas "Logic Pro X", id: 634_148_309
+cask "midikeys"
+cask "midi-monitor"
+cask "splice"
+cask "sysex-librarian"
 
 # Coding ==============================================================
 
-brew 'container'
-brew 'difftastic' # Syntax-aware diffs, run as `difft`.
-brew 'gh'
-brew 'git'
-brew 'gpg' # Mise uses this to verify packages.
-cask 'ghostty'
-brew 'lazygit'
-brew 'lua-language-server'
-brew 'mise'
-brew 'neovim'
-brew 'opam'
-cask 'orbstack' # Docker host and CLI. Replaces Docker Desktop.
-brew 'shellcheck'
-brew 'shfmt'
-brew 'stylua'
-brew 'swiftformat'
-cask 'swiftformat-for-xcode'
-brew 'swiftlint'
-brew 'tree-sitter-cli' # For nvim-treesitter.
-brew 'uv' # Runs Python scripts that declare their own dependencies inline.
-cask 'visual-studio-code'
-mas 'Xcode', id: 497799835
-cask 'zed'
+brew "container"
+brew "difftastic" # Syntax-aware diffs, run as `difft`.
+brew "gh"
+brew "git"
+brew "gpg" # Mise uses this to verify packages.
+cask "ghostty"
+brew "lazygit"
+brew "lua-language-server"
+brew "mise"
+brew "neovim"
+brew "opam"
+cask "orbstack" # Docker host and CLI. Replaces Docker Desktop.
+brew "shellcheck"
+brew "shfmt"
+brew "stylua"
+brew "swiftformat"
+cask "swiftformat-for-xcode"
+brew "swiftlint"
+brew "tree-sitter-cli" # For nvim-treesitter.
+brew "uv" # Runs Python scripts that declare their own dependencies inline.
+cask "visual-studio-code"
+mas "Xcode", id: 497_799_835
+cask "zed"
 
 # AI tools ============================================================
 
-cask 'claude-code@latest'
-brew 'notahat/tap/cal-read'
-brew 'herdr'
-cask 'herdr-app'
-cask 'rex-app'
+cask "claude-code@latest"
+brew "notahat/tap/cal-read"
+brew "herdr"
+cask "herdr-app"
+cask "rex-app"
 
 # Helpful command line tools ==========================================
 
-brew 'bat'
-brew 'entr'
-brew 'eza'
-brew 'fd'
-brew 'fzf'
-brew 'jq'
-brew 'pstree'
-brew 'ripgrep'
-brew 'wget'
-brew 'zoxide'
+brew "bat"
+brew "entr"
+brew "eza"
+brew "fd"
+brew "fzf"
+brew "jq"
+brew "pstree"
+brew "ripgrep"
+brew "wget"
+brew "zoxide"

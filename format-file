@@ -37,6 +37,8 @@ function main() {
     shfmt --write "${file}"
   elif [[ ${file} == config/nvim/*.lua ]]; then
     stylua "${file}"
+  elif [[ ${file} == config/homebrew/Brewfile ]]; then
+    stree write "${file}"
   elif list_json_files | is_listed "${file}"; then
     prettier --write --log-level warn "${file}"
   fi

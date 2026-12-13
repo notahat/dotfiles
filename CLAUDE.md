@@ -91,8 +91,8 @@ doesn't override runs as it would at home, so `install` refuses to run as
 ## Verification
 
 Run the step you changed, as `./install zsh` or `./steps/zsh.bash`. Then run
-`./lint`, which runs shellcheck, shfmt, stylua and prettier over the repo and
-passes on this tree. `./format` fixes whatever the formatters report. A new
+`./lint`, which runs shellcheck, shfmt, stylua, Syntax Tree and prettier over
+the repo and passes on this tree. `./format` fixes whatever the formatters report. A new
 shell script goes in the list in `lib/source-files.bash`; JSON files are found
 from git.
 

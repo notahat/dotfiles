@@ -6,9 +6,16 @@
   "languages": {
     // Zed treats Brewfile as Ruby, so it tries to start the Ruby language
     // servers. This isn't a Ruby project and has no Gemfile, so none of them
-    // can work. We still want the syntax highlighting.
+    // can work. We still want the syntax highlighting, and formatting with
+    // Syntax Tree to match what conform.nvim does in Neovim.
     "Ruby": {
       "language_servers": [],
+      "formatter": {
+        "external": {
+          "command": "stree",
+          "arguments": ["format"],
+        },
+      },
     },
     // Format with stylua, to match what conform.nvim does in Neovim.
     // Passing the buffer path lets stylua find config/nvim/.stylua.toml
