@@ -54,15 +54,15 @@ BUILD` markers and three sentinels. The script must not rely on
 
 ### What different events produce
 
-| Event                                | Bytes written | NEW BUILD     | End marker                 |
-| ---                                  | ---           | ---           | ---                        |
-| `touch` with no content change       | 0             | no            | no                         |
-| Edit to non-build file (e.g. `.md`), written in place | 0 | no | no |
-| Same, written via temp file + rename (the Edit tool)  | small | yes | `Success` (no test output) |
-| Real `.ml` edit → compile error      | grows         | yes           | `Had N errors`             |
-| Real `.ml` edit → green              | grows         | yes           | `Success`                  |
-| Edit that reverts to a cached state  | small         | yes           | `Success` (no test output) |
-| Three rapid edits in succession      | grows         | one *or more* | one (only the final completes) |
+| Event                                                 | Bytes written | NEW BUILD     | End marker                     |
+| ----------------------------------------------------- | ------------- | ------------- | ------------------------------ |
+| `touch` with no content change                        | 0             | no            | no                             |
+| Edit to non-build file (e.g. `.md`), written in place | 0             | no            | no                             |
+| Same, written via temp file + rename (the Edit tool)  | small         | yes           | `Success` (no test output)     |
+| Real `.ml` edit → compile error                       | grows         | yes           | `Had N errors`                 |
+| Real `.ml` edit → green                               | grows         | yes           | `Success`                      |
+| Edit that reverts to a cached state                   | small         | yes           | `Success` (no test output)     |
+| Three rapid edits in succession                       | grows         | one _or more_ | one (only the final completes) |
 
 The "reverts to cached state" row is real: dune's incremental cache
 will skip recompilation and retest if the post-edit source matches
@@ -72,13 +72,13 @@ compile-error output between them.
 
 ### Timing observations
 
-| Phase                                            | Measured     |
-| ---                                              | ---          |
-| Edit → first byte appears in watcher log         | 17–47 ms on macOS; 100–200 ms in the Linux dev container |
-| Trivial green rebuild (comment-only change)      | ~50 ms total |
-| Rebuild that hits cache (revert to known state)  | < 1 s        |
-| Compile error                                    | ~6 s         |
-| Real test work (breaking a `Value` test)         | ~22 s total  |
+| Phase                                           | Measured                                                 |
+| ----------------------------------------------- | -------------------------------------------------------- |
+| Edit → first byte appears in watcher log        | 17–47 ms on macOS; 100–200 ms in the Linux dev container |
+| Trivial green rebuild (comment-only change)     | ~50 ms total                                             |
+| Rebuild that hits cache (revert to known state) | < 1 s                                                    |
+| Compile error                                   | ~6 s                                                     |
+| Real test work (breaking a `Value` test)        | ~22 s total                                              |
 
 The 22-second rebuild had quiet stretches inside it — a compile
 phase before any test output, then bursts of test output, with
@@ -89,9 +89,9 @@ doesn't work; see "Why two phases" below.
 ## Strategy
 
 `scripts/dune-check` runs inline and persists two counters between
-calls. The counters detect *change*; a separate signal -- the type
+calls. The counters detect _change_; a separate signal -- the type
 of the most recent marker in the log -- decides whether the watcher
-is currently *idle*. Before any of that, a liveness check confirms
+is currently _idle_. Before any of that, a liveness check confirms
 that the log we are about to parse belongs to a watcher that is
 still running.
 
@@ -123,13 +123,13 @@ escape. Not worth a richer signature.
 
 ### Counters and the idle signal
 
-- *Sentinel count*: occurrences of `waiting for filesystem` in the
+- _Sentinel count_: occurrences of `waiting for filesystem` in the
   log. Increments at the end of every rebuild dune completed.
-- *NEW BUILD count*: occurrences of `********** NEW BUILD`.
+- _NEW BUILD count_: occurrences of `********** NEW BUILD`.
   Increments at the start of every rebuild from the second one
   onwards, including rebuilds that get coalesced (abandoned and
   re-started without a sentinel).
-- *Last marker*: which kind of marker is most recent in the log.
+- _Last marker_: which kind of marker is most recent in the log.
   This is the idle signal: idle iff the last marker is a sentinel,
   in flight iff the last marker is a `NEW BUILD`.
 
@@ -226,7 +226,7 @@ Crucially, the loop re-reads the log every tick rather than waiting
 for any particular sentinel-count target. That's what catches
 coalesced or stacked-up rebuilds: a sentinel may appear in the log
 while another `NEW BUILD` is already past it; the loop keeps
-waiting until *the most recent* marker is a sentinel.
+waiting until _the most recent_ marker is a sentinel.
 
 ### Why the marker-order signal beats a count-based invariant
 
@@ -248,10 +248,10 @@ final marker matters, not the running counts.
 The original one-phase script collapsed two distinct questions into
 a single 5-second idle threshold:
 
-- "Did the watcher decide to rebuild?" — answered by a *short*
+- "Did the watcher decide to rebuild?" — answered by a _short_
   window.
 - "Has the in-progress rebuild finished?" — answered by a window
-  *long enough to absorb compile gaps*, potentially minutes.
+  _long enough to absorb compile gaps_, potentially minutes.
 
 No single timeout can answer both. Five seconds was wrong in both
 directions: long enough that no-op detection felt sluggish; short
@@ -310,7 +310,7 @@ bonus. The script uses the marker.
 
 If the editor's auto-formatter, an MCP hook, or `git checkout`
 writes to a build file during Phase 2, the watcher starts a second
-rebuild and `dune-check` keeps waiting until *that* one finishes
+rebuild and `dune-check` keeps waiting until _that_ one finishes
 too -- the marker-order idle signal means we report the most recent
 settled rebuild, not whichever one was in flight when we entered.
 That's the right answer for the common case (the caller ran

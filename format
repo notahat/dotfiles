@@ -2,8 +2,9 @@
 
 # Formats the repo the way the editors do on save: shfmt for the bash
 # scripts, stylua for the Neovim config, Syntax Tree for the Brewfile, and
-# prettier for JSON. shfmt and prettier list the files they change, stylua
-# changes them silently, and Syntax Tree lists every file it looks at.
+# prettier for JSON and Markdown. shfmt and prettier list the files they
+# change, stylua changes them silently, and Syntax Tree lists every file it
+# looks at.
 
 # shellcheck source=lib/dotfiles.bash
 source "$(dirname "$0")/lib/dotfiles.bash"
@@ -21,5 +22,5 @@ stylua config/nvim
 echo_green "Formatting Ruby..."
 stree write config/homebrew/Brewfile
 
-echo_green "Formatting JSON..."
-list_json_files | xargs -0 prettier --write --list-different
+echo_green "Formatting JSON and Markdown..."
+list_prettier_files | xargs -0 prettier --write --list-different

@@ -41,10 +41,10 @@ For the document in hand, ask two questions:
    skill) or **application** (the reader is working, with a goal
    already in mind)?
 
-|                 | Acquisition — study | Application — work |
-| --------------- | ------------------- | ------------------ |
-| **Action**      | Tutorial            | How-to guide       |
-| **Cognition**   | Explanation         | Reference          |
+|               | Acquisition — study | Application — work |
+| ------------- | ------------------- | ------------------ |
+| **Action**    | Tutorial            | How-to guide       |
+| **Cognition** | Explanation         | Reference          |
 
 The compass also works at smaller scales. If a section, a paragraph,
 or even a sentence feels wrong in a document that's otherwise sound,
@@ -124,8 +124,8 @@ needs to be able to trust it.
 
 Discussion of a topic, read away from the keyboard. It answers "why".
 
-- Reach for it when the honest answer to something is *why*, not
-  *how*: design decisions, historical reasons, constraints, trade-offs.
+- Reach for it when the honest answer to something is _why_, not
+  _how_: design decisions, historical reasons, constraints, trade-offs.
 - Give it a bounded topic, with an implicit "about" in the title —
   "About user authentication". The boundary keeps it from swallowing
   material that belongs elsewhere.

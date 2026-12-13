@@ -2,8 +2,8 @@
 
 # Checks the repo the way the editors do on save: shellcheck and shfmt for
 # the bash scripts, stylua for the Neovim config, Syntax Tree for the
-# Brewfile, and prettier for JSON. Changes nothing; `format` fixes what the
-# formatters report.
+# Brewfile, and prettier for JSON and Markdown. Changes nothing; `format`
+# fixes what the formatters report.
 
 # shellcheck source=lib/dotfiles.bash
 source "$(dirname "$0")/lib/dotfiles.bash"
@@ -28,8 +28,8 @@ function main() {
   echo_green "Checking Ruby formatting..."
   stree check config/homebrew/Brewfile || has_failed=true
 
-  echo_green "Checking JSON formatting..."
-  list_json_files | xargs -0 prettier --check --log-level warn || has_failed=true
+  echo_green "Checking JSON and Markdown formatting..."
+  list_prettier_files | xargs -0 prettier --check --log-level warn || has_failed=true
 
   if [[ ${has_failed} == true ]]; then
     echo_red "Lint failed." >&2

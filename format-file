@@ -39,7 +39,7 @@ function main() {
     stylua "${file}"
   elif [[ ${file} == config/homebrew/Brewfile ]]; then
     stree write "${file}"
-  elif list_json_files | is_listed "${file}"; then
+  elif list_prettier_files | is_listed "${file}"; then
     prettier --write --log-level warn "${file}"
   fi
 }

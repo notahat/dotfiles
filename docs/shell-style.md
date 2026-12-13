@@ -31,12 +31,12 @@ as `steps/zsh.bash` is. Don't add a `main` to one of those.
 
 ## Naming
 
-| Kind | Form | Example |
-| --- | --- | --- |
+| Kind                                 | Form                     | Example                                            |
+| ------------------------------------ | ------------------------ | -------------------------------------------------- |
 | Constant, set once and never changed | `UPPER_CASE`, `readonly` | `readonly FEROCIA_DIR="${HOME}/.dotfiles-ferocia"` |
-| Exported to the environment | `UPPER_CASE` | `export PATH` |
-| Any other variable | `lower_case` | `local overlay_step` |
-| Function | `lower_case`, verb first | `run_step`, `link_file` |
+| Exported to the environment          | `UPPER_CASE`             | `export PATH`                                      |
+| Any other variable                   | `lower_case`             | `local overlay_step`                               |
+| Function                             | `lower_case`, verb first | `run_step`, `link_file`                            |
 
 A function is declared as `function name() {`, with both the keyword and
 the parentheses.

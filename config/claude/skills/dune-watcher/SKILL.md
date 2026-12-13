@@ -60,11 +60,11 @@ The output is one of:
 The freshness tag in the verdict tells you whether the result is new
 since your last call:
 
-- `fresh`     — a rebuild completed during or since the previous
-                `dune-check` call.
+- `fresh` — a rebuild completed during or since the previous
+  `dune-check` call.
 - `no change` — no rebuild has happened since the previous call;
-                this is the latest verdict the watcher emitted.
-- `initial`   — first call this session.
+  this is the latest verdict the watcher emitted.
+- `initial` — first call this session.
 
 If a source file you edited is newer than the last build, `dune-check`
 waits for the rebuild it triggers, so you can run it straight after an
@@ -111,6 +111,7 @@ under-extracting, not a licence to grep the log.)
       _build/default/bin/main.exe [args...]
 
   The watcher keeps it fresh, so no separate build step is needed.
+
 - `touch`, dummy edits, or other tricks to provoke a "current"
   verdict. `dune-check` already reports the current verdict —
   that's what the `no change` / `initial` tags mean.
