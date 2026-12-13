@@ -32,6 +32,7 @@ path=(
   /sbin
   $HOME/.local/bin(N)
   $HOME/.orbstack/bin(N)
+  $HOME/.opam/default/bin(N)
   $REX_BIN_DIR
 )
 
