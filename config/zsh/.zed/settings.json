@@ -1,0 +1,9 @@
+// Overrides the repo's Zed settings for the files in this directory. Zed
+// treats them as shell scripts, but shfmt can't parse the zsh syntax in them.
+{
+  "languages": {
+    "Shell Script": {
+      "format_on_save": "off",
+    },
+  },
+}
