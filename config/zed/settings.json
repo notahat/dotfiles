@@ -9,14 +9,16 @@
 {
   "ssh_connections": [
     {
-      "host": "dev.test",
+      "host": "dovetail.test",
       "args": [],
       "projects": [
         {
-          "paths": ["/home/notahat"],
-        },
-      ],
-    },
+          "paths": [
+            "/home/notahat/src/dovetail"
+          ]
+        }
+      ]
+    }
   ],
   "agent": {
     "dock": "right",
