@@ -22,7 +22,7 @@ vim.opt.mousescroll = "ver:1"
 vim.opt.scrolloff = 3
 
 -- Don't show the default startup message.
-vim.opt.shortmess:append({ I = true })
+vim.opt.shortmess:append("I")
 
 -- Get rid of the ~ characters on empty lines.
 vim.opt.fillchars = { eob = " " }
@@ -42,6 +42,9 @@ vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_python3_provider = 0
 vim.g.loaded_ruby_provider = 0
+
+-- Disable netrw, so we always get the simpler Neovim 0.13 directory listing.
+vim.g.loaded_netrwPlugin = 1
 
 -- Try out UI2.
 require("vim._core.ui2").enable()
