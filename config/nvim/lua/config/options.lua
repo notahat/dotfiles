@@ -30,6 +30,10 @@ vim.opt.fillchars = { eob = " " }
 -- Make the ~ command behave like an operator.
 vim.opt.tildeop = true
 
+-- Fire CursorHold after a quarter of a second rather than four. The
+-- current-line diagnostics in diagnostics.lua only update on CursorHold.
+vim.opt.updatetime = 250
+
 -- Put borders on floating windows by default.
 vim.opt.winborder = "rounded"
 

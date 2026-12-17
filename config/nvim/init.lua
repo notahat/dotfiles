@@ -1,4 +1,5 @@
 require("config.options")
 require("config.diagnostics")
+require("config.highlight-copies")
 require("config.lazy")
 require("config.key-mappings")
