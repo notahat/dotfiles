@@ -7,11 +7,13 @@ return {
 
     treewalker.setup({})
 
+    -- Commented out while trying multicursor, which needs Ctrl-L.
+    --
     -- Move around Treesitter syntax nodes.
-    vim.keymap.set({ "n", "v" }, "<c-h>", treewalker.move_out, { desc = "󰁍 Node out" })
-    vim.keymap.set({ "n", "v" }, "<c-j>", treewalker.move_down, { desc = "󰁅 Node down" })
-    vim.keymap.set({ "n", "v" }, "<c-k>", treewalker.move_up, { desc = "󰁝 Node up" })
-    vim.keymap.set({ "n", "v" }, "<c-l>", treewalker.move_in, { desc = "󰁔 Node in" })
+    -- vim.keymap.set({ "n", "v" }, "<c-h>", treewalker.move_out, { desc = "󰁍 Node out" })
+    -- vim.keymap.set({ "n", "v" }, "<c-j>", treewalker.move_down, { desc = "󰁅 Node down" })
+    -- vim.keymap.set({ "n", "v" }, "<c-k>", treewalker.move_up, { desc = "󰁝 Node up" })
+    -- vim.keymap.set({ "n", "v" }, "<c-l>", treewalker.move_in, { desc = "󰁔 Node in" })
 
     -- Swap Treesitter syntax nodes.
     vim.keymap.set("n", "<c-s-h>", treewalker.swap_left, { desc = "󰓡 Swap node left" })
